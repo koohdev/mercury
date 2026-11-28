@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Mercury - Shift Tracker',
-    short_name: 'Mercury',
+    name: 'Elevate Clipping - Shift Tracker',
+    short_name: 'Elevate Clipping',
     description: 'Track your shifts and hours logged with ease.',
     start_url: '/',
     display: 'standalone',

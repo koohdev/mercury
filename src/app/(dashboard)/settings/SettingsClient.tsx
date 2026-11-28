@@ -1,8 +1,9 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { Check, Loader2, Lock, User, Eye, EyeOff } from 'lucide-react'
+import { Check, Loader2, Lock, User, Eye, EyeOff, Shield } from 'lucide-react'
 import { saveProfile, updatePassword } from '@/lib/actions/settings'
+import { usePrivacy } from '@/context/PrivacyContext'
 import { Profile } from '@/lib/types'
 import {
   Select,
@@ -41,6 +42,7 @@ interface SettingsClientProps {
 }
 
 export default function SettingsClient({ profile, isAdmin }: SettingsClientProps) {
+  const { isPrivacyMode, togglePrivacyMode } = usePrivacy()
   const [isPending, startTransition] = useTransition()
   const [profileSaved, setProfileSaved] = useState(false)
   const [profileError, setProfileError] = useState<string | null>(null)
@@ -102,6 +104,49 @@ export default function SettingsClient({ profile, isAdmin }: SettingsClientProps
 
   return (
     <div className="space-y-xl">
+
+      {/* ── Privacy & Screenshot Mode Section ── */}
+      <section className="bg-surface-1 border border-hairline rounded-xl p-xl shadow-sm space-y-md">
+        <div className="flex items-center justify-between pb-xs border-b border-hairline">
+          <div className="flex items-center gap-xs">
+            <Shield className="h-5 w-5 text-ink-subtle" />
+            <h2 className="text-subhead font-medium text-ink">Screenshot Privacy Mode</h2>
+          </div>
+          <span
+            className={`text-xs px-2.5 py-1 rounded-full font-medium ${
+              isPrivacyMode
+                ? 'bg-amber-500/15 text-amber-500 dark:text-amber-400 border border-amber-500/30 font-semibold'
+                : 'bg-surface-2 text-ink-subtle border border-hairline'
+            }`}
+          >
+            {isPrivacyMode ? 'Masking Active (*)' : 'Inactive'}
+          </span>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-md py-sm">
+          <div className="space-y-1">
+            <p className="text-body font-medium text-ink">Mask Names with &quot;*&quot;</p>
+            <p className="text-body-sm text-ink-subtle max-w-xl">
+              When enabled, personal names and email addresses are masked as <span className="font-mono font-bold text-amber-500 dark:text-amber-400">&quot;*&quot;</span> across the entire dashboard, shift logs, user profile, and tables so you can safely take screenshots without exposing private identities.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={togglePrivacyMode}
+            role="switch"
+            aria-checked={isPrivacyMode}
+            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+              isPrivacyMode ? 'bg-amber-500' : 'bg-surface-3'
+            }`}
+          >
+            <span
+              className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
+                isPrivacyMode ? 'translate-x-5' : 'translate-x-0'
+              }`}
+            />
+          </button>
+        </div>
+      </section>
 
       {/* ── Profile Section ── */}
       <section className="bg-surface-1 border border-hairline rounded-xl p-xl shadow-sm space-y-lg">

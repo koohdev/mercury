@@ -48,7 +48,7 @@ export function SiteHeader({ user, streakCount, initialNotifications }: SiteHead
       default:
         return (
           <>
-            Mercury<span className="hidden sm:inline"> Marketing</span>
+            Elevate<span className="hidden sm:inline"> Clipping</span>
           </>
         )
     }

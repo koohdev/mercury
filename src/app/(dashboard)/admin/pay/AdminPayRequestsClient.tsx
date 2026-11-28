@@ -5,6 +5,7 @@ import { Check, X, Loader2, AlertCircle, Filter, CreditCard } from 'lucide-react
 import { resolvePayChangeRequest } from '@/lib/actions/pay'
 import { PayChangeRequest } from '@/lib/types'
 import { Input } from '@/components/ui/input'
+import { usePrivacy } from '@/context/PrivacyContext'
 
 interface RequestWithJoins extends PayChangeRequest {
   profiles?: { legal_full_name: string; email: string } | null
@@ -37,6 +38,7 @@ const STATUS_BADGE: Record<string, string> = {
 }
 
 export default function AdminPayRequestsClient({ requests }: AdminPayRequestsClientProps) {
+  const { maskName, maskEmail } = usePrivacy()
   const [isPending, startTransition] = useTransition()
   const [activeTab, setActiveTab] = useState<FilterTab>('pending')
   const [adminNotes, setAdminNotes] = useState<{ [id: string]: string }>({})
@@ -153,10 +155,10 @@ export default function AdminPayRequestsClient({ requests }: AdminPayRequestsCli
               <div className="flex items-start justify-between gap-md">
                 <div className="space-y-xxs">
                   <p className="text-body font-semibold text-ink">
-                    {req.profiles?.legal_full_name || 'Unknown'}
+                    {maskName(req.profiles?.legal_full_name || 'Unknown')}
                   </p>
                   <p className="text-body-sm text-ink-muted">
-                    {req.profiles?.email}
+                    {maskEmail(req.profiles?.email)}
                   </p>
                   <p className="text-body-sm text-ink-muted">
                     Period: {req.pay_records?.period_label || '—'} &bull; Current: {formatCurrency(req.pay_records?.amount || 0)}

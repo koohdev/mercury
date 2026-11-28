@@ -2,7 +2,7 @@ import { createServerClient } from '@/lib/supabase/server'
 import AdminUsersClient from './AdminUsersClient'
 
 export const metadata = {
-  title: 'User Management | Mercury Marketing Admin',
+  title: 'User Management | Elevate Clipping Admin',
   description: 'Create, manage, and provision moderator accounts.',
 }
 

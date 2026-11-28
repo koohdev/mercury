@@ -3,17 +3,17 @@ import { Geist } from 'next/font/google'
 import './globals.css'
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/theme-provider"
-import { DevMobileToggle } from "@/components/dev-mobile-toggle"
+import { PrivacyProvider } from "@/context/PrivacyContext"
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'})
 
 export const metadata: Metadata = {
-  title: 'Mercury Marketing',
+  title: 'Elevate Clipping',
   description: 'Track your shifts and hours logged with ease.',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'Mercury Marketing',
+    title: 'Elevate Clipping',
   },
   icons: {
     icon: '/standard-favicon.png',
@@ -47,8 +47,9 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          {children}
-          <DevMobileToggle />
+          <PrivacyProvider>
+            {children}
+          </PrivacyProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -1,0 +1,80 @@
+    <!-- JavaScript Logic -->
+    <script>
+        // API Base URL
+        const API_BASE_URL = 'https://dog.ceo';
+
+        // 1. DOM Elements
+        // Make sure these IDs match the exact id="" attributes in your HTML elements!
+        const breedSelect = document.getElementById('breed-select');
+        const fetchBtn = document.getElementById('fetch-btn');
+        const dogImage = document.getElementById('dog-image');
+        const placeholderText = document.getElementById('placeholder-text');
+
+        // 2. Fetch All Breeds
+        async function loadBreeds() {
+            try {
+                // Fetch the data from the API endpoint
+                const response = await fetch(API_BASE_URL + '/breeds/list/all');
+                
+                // Parse the response into readable JSON data
+                const data = await response.json();
+                
+                // Extract the breed name keys from the message object
+                const breedNames = Object.keys(data.message);
+
+                // Loop through every breed name in the array
+                breedNames.forEach(breed => {
+                    // Create a brand new <option> element
+                    const option = document.createElement('option');
+                    
+                    // Assign the breed string to both properties
+                    option.value = breed;
+                    option.textContent = breed; 
+                    
+                    // Add the new option inside the select dropdown
+                    breedSelect.appendChild(option);
+                });
+
+            } catch (error) {
+                console.error("Error loading breeds:", error);
+            }
+        }
+
+        // 3. Fetch Single Breed Image
+        async function fetchDogImage(breed) {
+            try {
+                // Construct the dynamic URL for the chosen breed
+                const response = await fetch(API_BASE_URL + `/breed/${breed}/images/random`);
+                const data = await response.json();
+                
+                // Update the visual image tag with the picture URL from the API
+                dogImage.src = data.message;
+                
+                // Make the image visible and hide the placeholder text
+                dogImage.classList.remove('hidden');
+                if (placeholderText) {
+                    placeholderText.classList.add('hidden');
+                }
+                
+            } catch (error) {
+                console.error("Error fetching image:", error);
+            }
+        }
+
+        // 4. Event Listeners & Initialization
+        
+        // Populate the dropdown menu immediately when the script runs
+        loadBreeds();
+
+        // Listen for user clicks on the Fetch button
+        fetchBtn.addEventListener('click', () => {
+            // Get whatever breed is currently selected in the dropdown
+            const selectedBreed = breedSelect.value;
+            
+            // Only run the fetch function if a valid selection exists
+            if (selectedBreed) {
+                fetchDogImage(selectedBreed);
+            }
+        });
+        
+    </script>

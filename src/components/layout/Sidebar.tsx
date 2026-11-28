@@ -87,8 +87,19 @@ export default function Sidebar({ isAdmin }: SidebarProps) {
         }`}
       >
         <div className="flex h-16 items-center px-lg border-b border-hairline">
-          <Link href="/dashboard" className="text-card-title font-semibold tracking-card-title text-ink">
-            Mercury Marketing
+          <Link href="/dashboard" className="flex items-center gap-2.5">
+            <img 
+              src="/elevate-blimp-logo.png" 
+              alt="Elevate Clipping Logo" 
+              className="h-7 w-auto object-contain" 
+            />
+            <div 
+              className="flex flex-col leading-none"
+              style={{ fontFamily: '"Segoe UI", system-ui, -apple-system, sans-serif', color: '#05132c' }}
+            >
+              <span className="font-bold text-[13px] tracking-wider leading-none text-[#05132c]">ELEVATE</span>
+              <span className="font-bold text-[13px] tracking-wider leading-none text-[#05132c] mt-0.5">CLIPPING</span>
+            </div>
           </Link>
         </div>
 

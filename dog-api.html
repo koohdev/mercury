@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dog Breed Viewer</title>
+    <!-- Tailwind CSS Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <!-- Card Container -->
+    <div class="bg-white p-8 rounded-xl shadow-md max-w-md w-full text-center space-y-6">
+        
+        <h1 class="text-3xl font-bold text-gray-800">🐶 Dog Breed Viewer</h1>
+        <p class="text-sm text-gray-500">Select a breed to fetch a random image!</p>
+
+      
+        <!-- 
+          MILESTONE 1 & 2: HTML & Tailwind Styling
+          TODO: 
+          1. Create a <select> element with an id (e.g., id="breed-select").
+             Style it with Tailwind (e.g., width full, border, padding, rounded).
+          2. Create a <button> element with an id (e.g., id="fetch-btn").
+             Style it with a nice background color, hover states, and rounded corners.
+        -->
+        <div class="space-y-4">
+            <!-- [Your Drop-down menu goes here] -->
+            <select name="breed" id="breed-select" class="w-full border-2 border-gray-300 p-3 rounded-lg focus:outline-none focus:border-black transition-colors bg-white"></select>
+            <!-- [Your "Fetch!" button goes here] -->
+            <button id="fetch-btn" class="w-full bg-black hover:bg-neutral-800 text-white font-semibold py-3 px-4 rounded-lg transition-colors cursor-pointer shadow">Fetch Dog!</button>
+        </div>
+
+        <!-- 
+          IMAGE DISPLAY AREA
+          TODO: 
+          1. Create an <img> tag with an id (e.g., id="dog-image").
+          2. Give it placeholder sizing styles (e.g., w-full, h-64, object-cover, hidden by default or a placeholder source).
+        -->
+        <div class="border-2 border-dashed border-gray-200 rounded-lg p-2 min-h-[250px] flex items-center justify-center">
+            <!-- [Your <img> tag goes here] -->
+            <img src="" id="dog-image" class="w-full h-64 object-cover hidden" alt="dog-image">
+            <p id="placeholder-text" class="text-gray-400">No dog loaded yet</p>
+        </div>
+
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // API Base URL Hint
+        const API_BASE_URL = 'https://dog.ceo/api';
+
+        // 1. DOM Elements: Use document.getElementById() to select your select, button, and image elements.
+        const breedSelect = document.getElementById('breed-select');
+        const fetchBtn = document.getElementById('fetch-btn');
+        const dogImage = document.getElementById('dog-image');
+        const placeholderText = document.getElementById('placeholder-text');
+
+        // 2. Fetch All Breeds: Write an async function to get the initial list of breeds when the page loads.
+        // Endpoint hint: API_BASE_URL + '/breeds/list/all'
+        async function loadBreeds() {
+            try {
+                const response = await fetch(API_BASE_URL + '/breeds/list/all');
+                const data = await response.json();
+
+                const breedNames = Object.keys(data.message);
+
+                // Default placeholder option
+                breedSelect.innerHTML = '<option value="" disabled selected>Select a breed...</option>';
+
+                breedNames.forEach((breed) => {
+                    const option = document.createElement('option');
+                    option.value = breed;
+                    option.textContent = breed.charAt(0).toUpperCase() + breed.slice(1); 
+                    breedSelect.appendChild(option);
+                });
+            } catch (error) {
+                console.error("Error loading breeds:", error);
+            }
+        }
+
+        // 3. Fetch Single Breed Image: Write an async function that accepts a breed name and updates the <img> src attribute.
+        // Endpoint hint: API_BASE_URL + `/breed/${breedName}/images/random`
+        async function fetchDogImage(breed) {
+            try {
+                if (placeholderText) {
+                    placeholderText.textContent = "Loading puppy...";
+                    placeholderText.classList.remove('hidden');
+                }
+                dogImage.classList.add('hidden');
+
+                const response = await fetch(API_BASE_URL + `/breed/${breed}/images/random`);
+                const data = await response.json();
+
+                dogImage.src = data.message;
+                
+                dogImage.onload = () => {
+                    // Make the image visible and hide the placeholder text
+                    dogImage.classList.remove('hidden');
+                    if (placeholderText) {
+                        placeholderText.classList.add('hidden');
+                    }
+                };
+            } catch (error) {
+                console.error("Error fetching image:", error);
+                if (placeholderText) {
+                    placeholderText.textContent = "Failed to load image.";
+                }
+            }
+        }
+
+        // 4. Event Listeners
+        // - Call loadBreeds() immediately when the script runs.
+        // - Add a 'click' event listener to your button that grabs the selected value from the dropdown and calls fetchDogImage().
+        loadBreeds();
+
+        fetchBtn.addEventListener('click', () => {
+            const selectedBreed = breedSelect.value;
+            if (selectedBreed) {
+                fetchDogImage(selectedBreed);
+            } else {
+                alert("Please select a dog breed first!");
+            }
+        });
+    </script>
+
+
+
+
+
+</body>
+</html>

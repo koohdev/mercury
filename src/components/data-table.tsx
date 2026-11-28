@@ -86,6 +86,7 @@ import {
 } from "@/components/ui/tabs"
 import { GripVerticalIcon, CircleCheckIcon, LoaderIcon, EllipsisVerticalIcon, Columns3Icon, ChevronDownIcon, ChevronsLeftIcon, ChevronLeftIcon, ChevronRightIcon, ChevronsRightIcon } from "lucide-react"
 import { updateShiftSummary } from "@/lib/actions/clock"
+import { usePrivacy } from "@/context/PrivacyContext"
 
 export const shiftSchema = z.object({
   id: z.string(),
@@ -175,6 +176,7 @@ export function DataTable({
 }: {
   data: ShiftRecord[]
 }) {
+  const { maskName, maskInitials } = usePrivacy()
   const [data, setData] = React.useState(() => initialData)
   const [rowSelection, setRowSelection] = React.useState({})
   const [columnVisibility, setColumnVisibility] =
@@ -233,8 +235,9 @@ export function DataTable({
         header: "Employee",
         cell: ({ row }) => {
           const profile = (row.original as any).profiles
-          const name = profile?.legal_full_name || "Unknown"
-          const initials = getInitials(name)
+          const rawName = profile?.legal_full_name || "Unknown"
+          const name = maskName(rawName)
+          const initials = maskInitials(getInitials(rawName))
           return (
             <div className="flex items-center gap-2">
               <Avatar className="h-8 w-8 rounded-full shrink-0">
@@ -522,12 +525,12 @@ export function DataTable({
                     <div className="flex items-center gap-2">
                       <Avatar className="h-8 w-8 rounded-full shrink-0">
                         <AvatarFallback className="rounded-full bg-surface-3 text-ink-muted text-xs font-semibold">
-                          {getInitials(item.profiles?.legal_full_name)}
+                          {maskInitials(getInitials(item.profiles?.legal_full_name))}
                         </AvatarFallback>
                       </Avatar>
                       <div className="flex flex-col gap-0.5">
                         {item.profiles?.legal_full_name && (
-                          <span className="text-xs font-semibold text-ink-subtle">{item.profiles.legal_full_name}</span>
+                          <span className="text-xs font-semibold text-ink-subtle">{maskName(item.profiles.legal_full_name)}</span>
                         )}
                         <TableCellViewer item={item} />
                       </div>
@@ -689,6 +692,7 @@ export function DataTable({
 
 function TableCellViewer({ item }: { item: ShiftRecord }) {
   const isMobile = useIsMobile()
+  const { maskName, maskInitials } = usePrivacy()
   const [summary, setSummary] = React.useState(item.summary || "")
   const [isPending, startTransition] = React.useTransition()
 
@@ -729,11 +733,11 @@ function TableCellViewer({ item }: { item: ShiftRecord }) {
             <div className="flex items-center gap-2 mt-2">
               <Avatar className="h-8 w-8 rounded-full shrink-0">
                 <AvatarFallback className="rounded-full bg-surface-3 text-ink-muted text-xs font-semibold">
-                  {getInitials(item.profiles.legal_full_name)}
+                  {maskInitials(getInitials(item.profiles.legal_full_name))}
                 </AvatarFallback>
               </Avatar>
               <div className="text-xs font-semibold text-ink-subtle uppercase tracking-wider">
-                Employee: {item.profiles.legal_full_name}
+                Employee: {maskName(item.profiles.legal_full_name)}
               </div>
             </div>
           )}

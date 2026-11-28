@@ -17,8 +17,6 @@ export default async function DashboardLayout({
     redirect("/login")
   }
 
-  const showFrog = user?.email === "jazganda393@gmail.com" || user?.email === "admin-dev@account.com"
-
   const supabase = await createServerClient()
   const role = user.app_metadata?.role || "moderator"
   const isAdmin = role === "admin" || role === "manager"
@@ -28,7 +26,7 @@ export default async function DashboardLayout({
   thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
 
   // Fetch all layout requirements in parallel
-  const [shiftsRes, notificationsRes, activeShiftsRes] = await Promise.all([
+  const [shiftsRes, notificationsRes, activeShiftsRes, profileRes] = await Promise.all([
     supabase
       .from("shifts")
       .select("clock_in")
@@ -47,8 +45,19 @@ export default async function DashboardLayout({
       .select("id")
       .eq("user_id", user.id)
       .in("status", ["active", "on_break"])
-      .limit(1)
+      .limit(1),
+    supabase
+      .from("profiles")
+      .select("legal_full_name")
+      .eq("id", user.id)
+      .single()
   ])
+
+  const profile = profileRes.data
+  const userWithProfile = {
+    ...user,
+    legal_full_name: profile?.legal_full_name || user.user_metadata?.full_name || user.user_metadata?.name || 'John Angel Guevarra'
+  }
 
   const shifts = shiftsRes.data
   const completedDates = (shifts || []).map((s) => s.clock_in)
@@ -72,7 +81,7 @@ export default async function DashboardLayout({
         }
       >
         <div className="flex min-h-screen w-full bg-canvas text-ink">
-          <AppSidebar isAdmin={isAdmin} user={user} hasActiveShift={hasActiveShift} />
+          <AppSidebar isAdmin={isAdmin} user={userWithProfile} hasActiveShift={hasActiveShift} />
           <SidebarInset className="relative flex flex-1 flex-col overflow-hidden bg-surface-1 sm:rounded-2xl rounded-none sm:m-4 m-0 sm:border border-0 border-hairline">
             {/* Ambient background gradients for a premium depth effect */}
             <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden rounded-none sm:rounded-2xl">
@@ -91,7 +100,7 @@ export default async function DashboardLayout({
 
             <div className="relative z-10 flex flex-col flex-1 overflow-hidden">
               <SiteHeader
-                user={user}
+                user={userWithProfile}
                 streakCount={streakCount}
                 initialNotifications={notifications || []}
               />
@@ -100,64 +109,9 @@ export default async function DashboardLayout({
               </main>
             </div>
 
-            {/* Premium, responsive ambient branding animations */}
-            {showFrog && (
-              <>
-                {/* Hello Kitty & Pompompurin: Top right, floating inside main content panel, below header */}
-                <div className="absolute top-[4.5rem] right-4 z-[40] pointer-events-none select-none">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/hello-kitty-pompompurin-stretches-the-face-doodle.gif"
-                    alt="Hello Kitty & Pompompurin"
-                    className="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 object-contain"
-                  />
-                </div>
-
-                {/* Kuromi: Top left, floating inside main content panel, below header */}
-                <div className="absolute top-[4.5rem] left-4 z-[40] pointer-events-none select-none">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/kuromi.gif"
-                    alt="Kuromi"
-                    className="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 object-contain"
-                  />
-                </div>
-
-                {/* Froghggys: Bottom left, floating inside main content panel */}
-                <div className="absolute bottom-4 left-4 z-[40] pointer-events-none select-none">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/froghggys.gif"
-                    alt="Froghggys"
-                    className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 object-contain"
-                  />
-                </div>
-
-                {/* Sanrio Friends Group: Center right or floating mid-height */}
-                <div className="absolute top-1/2 -translate-y-1/2 right-4 z-[40] pointer-events-none select-none hidden sm:block">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/sanrio-gif-2.gif"
-                    alt="Sanrio Friends"
-                    className="w-14 h-14 sm:w-18 sm:h-18 md:w-22 md:h-22 object-contain"
-                  />
-                </div>
-              </>
-            )}
-
           </SidebarInset>
         </div>
       </SidebarProvider>
-      {showFrog && (
-        <div className="fixed bottom-4 right-4 z-[9999] pointer-events-none select-none">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/froggy.gif"
-            alt="Froggy"
-            className="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 object-contain"
-          />
-        </div>
-      )}
     </TooltipProvider>
   )
 }

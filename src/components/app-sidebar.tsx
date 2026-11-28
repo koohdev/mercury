@@ -54,7 +54,6 @@ export function AppSidebar({ isAdmin = false, user, hasActiveShift = false, ...p
   const { setOpenMobile } = useSidebar()
   const [showClockInConfirm, setShowClockInConfirm] = React.useState(false)
   const [isMobileOrTablet, setIsMobileOrTablet] = React.useState(false)
-  const showSanrioGifs = user?.email === "jazganda393@gmail.com" || user?.email === "admin-dev@account.com"
 
   React.useEffect(() => {
     const checkViewport = () => {
@@ -160,16 +159,28 @@ export function AppSidebar({ isAdmin = false, user, hasActiveShift = false, ...p
   return (
     <>
       <Sidebar collapsible="icon" {...props}>
-        <SidebarHeader className="py-3">
+        <SidebarHeader className="px-3 pt-4 pb-2">
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton size="lg" asChild>
-                <Link href="/dashboard" className="flex items-center gap-2 px-1">
-                  <div className="flex h-8 w-8 items-center justify-center shrink-0">
+              <SidebarMenuButton size="lg" asChild className="h-auto p-0 hover:bg-transparent">
+                <Link href="/dashboard" className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg transition-opacity hover:opacity-85 w-full">
+                  <div className="flex h-7 w-9 items-center justify-center shrink-0">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/logo.svg" alt="Mercury Marketing Logo" width={32} height={32} className="h-8 w-8 object-contain" />
+                    <img 
+                      src="/elevate-blimp-logo.png" 
+                      alt="Elevate Clipping Logo" 
+                      width={36} 
+                      height={20} 
+                      className="h-6 w-auto object-contain dark:brightness-0 dark:invert" 
+                    />
                   </div>
-                  <span className="font-semibold text-lg text-ink group-data-[collapsible=icon]:hidden">Mercury Marketing</span>
+                  <div 
+                    className="flex flex-col leading-none group-data-[collapsible=icon]:hidden select-none pr-1"
+                    style={{ fontFamily: '"Segoe UI", system-ui, -apple-system, sans-serif' }}
+                  >
+                    <span className="font-bold text-[13px] tracking-wider leading-none text-[#05132c] dark:text-white">ELEVATE</span>
+                    <span className="font-bold text-[13px] tracking-wider leading-none text-[#05132c] dark:text-white mt-0.5">CLIPPING</span>
+                  </div>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -334,17 +345,6 @@ export function AppSidebar({ isAdmin = false, user, hasActiveShift = false, ...p
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
-
-          {showSanrioGifs && (
-            <div className="px-4 py-2 pointer-events-none select-none flex justify-center group-data-[collapsible=icon]:hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/doll.gif"
-                alt="Doll"
-                className="w-16 h-16 object-contain"
-              />
-            </div>
-          )}
         </SidebarContent>
 
         <SidebarFooter className="p-3">

@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import AdminPayRequestsClient from './AdminPayRequestsClient'
 
 export const metadata = {
-  title: 'Pay Requests | Mercury Marketing Admin',
+  title: 'Pay Requests | Elevate Clipping Admin',
   description: 'Review and manage pay change requests from team members.',
 }
 

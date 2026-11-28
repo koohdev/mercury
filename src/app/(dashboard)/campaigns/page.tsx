@@ -4,7 +4,7 @@ import { Briefcase, AlertCircle, Calendar } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 
 export const metadata = {
-  title: 'My Campaigns | Mercury Marketing',
+  title: 'My Campaigns | Elevate Clipping',
   description: 'View your assigned marketing campaigns.',
 }
 

@@ -12,6 +12,7 @@ import {
 } from '@/lib/actions/campaigns'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
+import { usePrivacy } from '@/context/PrivacyContext'
 import {
   Dialog,
   DialogContent,
@@ -59,6 +60,7 @@ export default function AdminCampaignsClient({
   initialAssignments,
   moderators,
 }: AdminCampaignsClientProps) {
+  const { maskName, maskEmail } = usePrivacy()
   const [campaigns, setCampaigns] = useState<Campaign[]>(initialCampaigns)
   const [assignments, setAssignments] = useState<Assignment[]>(initialAssignments)
   const [isPending, startTransition] = useTransition()
@@ -315,7 +317,7 @@ export default function AdminCampaignsClient({
                             key={mod.id}
                             className="bg-surface-2 text-ink-muted border border-hairline px-xs py-0.5 rounded text-[10px] font-medium"
                           >
-                            {mod.legal_full_name}
+                            {maskName(mod.legal_full_name)}
                           </span>
                         ))}
                       </div>
@@ -554,8 +556,8 @@ export default function AdminCampaignsClient({
                       }`}
                     >
                       <div>
-                        <p className="text-body-sm font-semibold text-ink">{moderator.legal_full_name}</p>
-                        <p className="text-[11px] text-ink-muted">{moderator.email}</p>
+                        <p className="text-body-sm font-semibold text-ink">{maskName(moderator.legal_full_name)}</p>
+                        <p className="text-[11px] text-ink-muted">{maskEmail(moderator.email)}</p>
                       </div>
 
                       <div

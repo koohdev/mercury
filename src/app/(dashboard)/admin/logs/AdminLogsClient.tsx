@@ -10,6 +10,7 @@ import {
   formatDateOnly,
   formatDateKey
 } from '@/lib/utils/timezone'
+import { usePrivacy } from '@/context/PrivacyContext'
 
 interface ModeratorProfile {
   id: string
@@ -26,6 +27,7 @@ interface AdminLogsClientProps {
 
 export default function AdminLogsClient({ initialShifts, moderators, adminTimezone, page }: AdminLogsClientProps) {
   const router = useRouter()
+  const { maskName } = usePrivacy()
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedModeratorId, setSelectedModeratorId] = useState<string>('all')
 
@@ -134,7 +136,7 @@ export default function AdminLogsClient({ initialShifts, moderators, adminTimezo
               <option value="all">All Moderators</option>
               {moderators.map((mod) => (
                 <option key={mod.id} value={mod.id}>
-                  {mod.legal_full_name}
+                  {maskName(mod.legal_full_name)}
                 </option>
               ))}
             </select>
@@ -174,7 +176,7 @@ export default function AdminLogsClient({ initialShifts, moderators, adminTimezo
                 {/* Grid of shifts on this date */}
                 <div className="grid grid-cols-1 gap-md">
                   {shifts.map((shift) => {
-                    const modName = shift.profiles?.legal_full_name || 'Unknown Moderator'
+                    const modName = maskName(shift.profiles?.legal_full_name || 'Unknown Moderator')
                     return (
                       <div
                         key={shift.id}

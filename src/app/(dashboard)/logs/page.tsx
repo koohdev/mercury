@@ -4,7 +4,7 @@ import LogsClient from './LogsClient'
 import { getShiftsForUser } from '@/lib/actions/logs'
 
 export const metadata = {
-  title: 'My Log History | Mercury Marketing',
+  title: 'My Log History | Elevate Clipping',
   description: 'View your completed shifts, breaks, and shift recaps.',
 }
 

@@ -19,9 +19,10 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { EllipsisVerticalIcon, CircleUserRoundIcon, BellIcon, LogOutIcon } from "lucide-react"
+import { EllipsisVerticalIcon, CircleUserRoundIcon, BellIcon, LogOutIcon, ShieldIcon } from "lucide-react"
 import { logout } from "@/lib/actions/auth"
 import { useTheme } from "next-themes"
+import { usePrivacy } from "@/context/PrivacyContext"
 import Link from "next/link"
 
 export function NavUser({
@@ -32,8 +33,26 @@ export function NavUser({
   const { isMobile } = useSidebar()
   const { theme, setTheme } = useTheme()
   const email = user?.email || ""
-  const name = email.split("@")[0] || "User"
-  const initials = name.slice(0, 2).toUpperCase()
+  const name =
+    user?.legal_full_name ||
+    user?.user_metadata?.full_name ||
+    user?.user_metadata?.name ||
+    (user?.email === "johnangelguevarra.6@gmail.com" ? "John Angel Guevarra" : (email.split("@")[0] || "User"))
+
+  const getInitials = (nameStr: string) => {
+    const parts = nameStr.trim().split(/\s+/)
+    if (parts.length >= 2) {
+      return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+    }
+    return nameStr.slice(0, 2).toUpperCase()
+  }
+
+  const initials = getInitials(name)
+
+  const { isPrivacyMode, togglePrivacyMode, maskName, maskEmail, maskInitials } = usePrivacy()
+  const displayName = maskName(name)
+  const displayEmail = maskEmail(email)
+  const displayInitials = maskInitials(initials)
 
   return (
     <SidebarMenu>
@@ -45,12 +64,12 @@ export function NavUser({
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               <Avatar className="h-8 w-8 rounded-lg grayscale">
-                <AvatarFallback className="rounded-lg bg-surface-3 text-ink-muted">{initials}</AvatarFallback>
+                <AvatarFallback className="rounded-lg bg-surface-3 text-ink-muted">{displayInitials}</AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">{name}</span>
+                <span className="truncate font-medium">{displayName}</span>
                 <span className="truncate text-xs text-muted-foreground">
-                  {email}
+                  {displayEmail}
                 </span>
               </div>
               <EllipsisVerticalIcon className="ml-auto size-4" />
@@ -65,12 +84,12 @@ export function NavUser({
             <DropdownMenuLabel className="p-0 font-normal">
               <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                 <Avatar className="h-8 w-8 rounded-lg">
-                  <AvatarFallback className="rounded-lg bg-surface-3 text-ink-muted">{initials}</AvatarFallback>
+                  <AvatarFallback className="rounded-lg bg-surface-3 text-ink-muted">{displayInitials}</AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">{name}</span>
+                  <span className="truncate font-medium">{displayName}</span>
                   <span className="truncate text-xs text-muted-foreground">
-                    {email}
+                    {displayEmail}
                   </span>
                 </div>
               </div>
@@ -82,6 +101,15 @@ export function NavUser({
                   <CircleUserRoundIcon className="size-4" />
                   Account
                 </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={togglePrivacyMode} className="cursor-pointer flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <ShieldIcon className={`size-4 ${isPrivacyMode ? "text-amber-400" : ""}`} />
+                  <span>Privacy Mode</span>
+                </div>
+                <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${isPrivacyMode ? "bg-amber-500/20 text-amber-400 font-bold" : "bg-surface-3 text-ink-subtle"}`}>
+                  {isPrivacyMode ? "ON (*)" : "OFF"}
+                </span>
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <BellIcon className="size-4" />

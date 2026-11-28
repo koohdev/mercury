@@ -18,6 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { usePrivacy } from "@/context/PrivacyContext"
 
 const parseLocalDate = (dateStr: string) => {
   if (!dateStr) return undefined
@@ -71,6 +72,7 @@ export default function ScheduleManager({
   initialEntries,
   isAdmin,
 }: ScheduleManagerProps) {
+  const { maskName } = usePrivacy()
   const [currentDate, setCurrentDate] = useState(() => new Date())
   const [viewMode, setViewMode] = useState<'month' | 'week' | 'day' | 'timeline'>('month')
   const [isPending, startTransition] = useTransition()
@@ -344,7 +346,8 @@ export default function ScheduleManager({
   }
 
   const getUserName = (id: string) => {
-    return profiles.find((p) => p.id === id)?.legal_full_name || 'Unknown User'
+    const raw = profiles.find((p) => p.id === id)?.legal_full_name || 'Unknown User'
+    return maskName(raw)
   }
 
   // Create unique scheduled team member colors list for legend
@@ -863,7 +866,7 @@ export default function ScheduleManager({
                   <SelectContent className="bg-surface-2 border border-hairline text-ink">
                     {profiles.map((p) => (
                       <SelectItem key={p.id} value={p.id}>
-                        {p.legal_full_name} ({p.role})
+                        {maskName(p.legal_full_name)} ({p.role})
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -1049,7 +1052,7 @@ export default function ScheduleManager({
                   <SelectContent className="bg-surface-2 border border-hairline text-ink">
                     {profiles.map((p) => (
                       <SelectItem key={p.id} value={p.id}>
-                        {p.legal_full_name} ({p.role})
+                        {maskName(p.legal_full_name)} ({p.role})
                       </SelectItem>
                     ))}
                   </SelectContent>

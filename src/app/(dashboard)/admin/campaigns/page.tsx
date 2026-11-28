@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import AdminCampaignsClient from './AdminCampaignsClient'
 
 export const metadata = {
-  title: 'Campaign Management | Mercury Marketing',
+  title: 'Campaign Management | Elevate Clipping',
   description: 'Manage marketing campaigns and moderator assignments.',
 }
 

@@ -5,6 +5,7 @@ import { Clock, Globe, Users, Search } from 'lucide-react'
 import { timeToLocal } from '@/lib/utils/timezone'
 import { Availability } from '@/lib/types'
 import { createClient } from '@/lib/supabase/client'
+import { usePrivacy } from '@/context/PrivacyContext'
 
 interface MemberProfile {
   id: string
@@ -43,6 +44,7 @@ export default function MembersAvailabilityClient({
   initialTotalCount,
   adminTimezone,
 }: MembersAvailabilityClientProps) {
+  const { maskName, maskEmail, maskInitials } = usePrivacy()
   const [members, setMembers] = useState<MemberProfile[]>(initialMembers)
   const [allAvailability, setAllAvailability] = useState<Availability[]>(initialAvailability)
   const [totalCount, setTotalCount] = useState<number>(initialTotalCount)
@@ -207,18 +209,18 @@ export default function MembersAvailabilityClient({
         <div className="bg-surface-1 border border-hairline rounded-2xl p-lg shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-md">
           <div className="flex items-center gap-md">
             <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0 text-body-lg font-bold text-primary">
-              {selectedMember.legal_full_name.charAt(0).toUpperCase()}
+              {maskInitials(selectedMember.legal_full_name.charAt(0).toUpperCase())}
             </div>
             <div>
               <div className="flex items-center gap-xs flex-wrap">
                 <h2 className="text-subhead font-semibold text-ink">
-                  {selectedMember.legal_full_name}
+                  {maskName(selectedMember.legal_full_name)}
                 </h2>
                 <span className={`px-2 py-0.5 rounded-pill text-caption font-medium border capitalize ${ROLE_BADGE[selectedMember.role] || ''}`}>
                   {selectedMember.role}
                 </span>
               </div>
-              <p className="text-body-sm text-ink-muted mt-xxs">{selectedMember.email}</p>
+              <p className="text-body-sm text-ink-muted mt-xxs">{maskEmail(selectedMember.email)}</p>
             </div>
           </div>
 
@@ -347,14 +349,14 @@ export default function MembersAvailabilityClient({
                         : 'bg-surface-2 text-ink-muted hover:bg-surface-3'
                     }`}
                   >
-                    {initials}
+                    {maskInitials(initials)}
                   </div>
                   <span
                     className={`text-caption font-medium max-w-[64px] truncate text-center ${
                       isSelected ? 'text-ink font-semibold' : 'text-ink-muted'
                     }`}
                   >
-                    {member.legal_full_name.split(' ')[0]}
+                    {maskName(member.legal_full_name.split(' ')[0])}
                   </span>
                 </button>
               )
@@ -438,13 +440,13 @@ export default function MembersAvailabilityClient({
                       isSelected ? 'bg-primary text-primary-foreground' : 'bg-surface-3 text-ink-subtle'
                     }`}
                   >
-                    {initials}
+                    {maskInitials(initials)}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-body-sm font-semibold text-ink truncate">
-                      {member.legal_full_name}
+                      {maskName(member.legal_full_name)}
                     </p>
-                    <p className="text-caption text-ink-muted truncate mt-xxs">{member.email}</p>
+                    <p className="text-caption text-ink-muted truncate mt-xxs">{maskEmail(member.email)}</p>
                   </div>
                   <span
                     className={`px-1.5 py-0.5 rounded-pill text-[10px] font-semibold border capitalize shrink-0 ${

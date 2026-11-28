@@ -33,6 +33,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { createUser, toggleUserStatus, updateUserPayRate, deleteUser } from '@/lib/actions/admin'
+import { usePrivacy } from '@/context/PrivacyContext'
 import {
   Table,
   TableBody,
@@ -164,6 +165,7 @@ function PayRateCell({
 
 export default function AdminUsersClient({ users: initialUsers, currentUserId }: AdminUsersClientProps) {
   "use no memo";
+  const { maskName, maskEmail, maskInitials } = usePrivacy()
   const [data, setData] = React.useState(() => initialUsers)
   const [isPending, startTransition] = React.useTransition()
   const [showCreateModal, setShowCreateModal] = React.useState(false)
@@ -283,9 +285,9 @@ export default function AdminUsersClient({ users: initialUsers, currentUserId }:
                   ? 'bg-purple-500/20 text-purple-400'
                   : 'bg-surface-3 text-ink-subtle'
               }`}>
-                {user.legal_full_name.charAt(0).toUpperCase()}
+                {maskInitials(user.legal_full_name.charAt(0).toUpperCase())}
               </div>
-              <span className="font-medium text-ink text-sm">{user.legal_full_name}</span>
+              <span className="font-medium text-ink text-sm">{maskName(user.legal_full_name)}</span>
             </div>
           )
         },
@@ -293,7 +295,7 @@ export default function AdminUsersClient({ users: initialUsers, currentUserId }:
       {
         accessorKey: 'email',
         header: 'Email',
-        cell: ({ row }) => <span className="text-sm text-ink-muted">{row.original.email}</span>,
+        cell: ({ row }) => <span className="text-sm text-ink-muted">{maskEmail(row.original.email)}</span>,
       },
       {
         accessorKey: 'role',
@@ -678,7 +680,7 @@ export default function AdminUsersClient({ users: initialUsers, currentUserId }:
             </DialogHeader>
             <div className="space-y-md py-sm">
               <p className="text-sm text-ink-muted leading-relaxed">
-                Are you sure you want to permanently delete <strong className="text-ink">{userToDelete.legal_full_name}</strong> (<span className="text-ink-subtle">{userToDelete.email}</span>)?
+                Are you sure you want to permanently delete <strong className="text-ink">{maskName(userToDelete.legal_full_name)}</strong> (<span className="text-ink-subtle">{maskEmail(userToDelete.email)}</span>)?
               </p>
               <div className="p-sm bg-red-950/10 border border-red-900/30 rounded-lg text-xs text-red-400 leading-normal">
                 This action is destructive and irreversible. It will cascade delete all associated profiles, shifts, availability, schedules, pay records, and notifications.

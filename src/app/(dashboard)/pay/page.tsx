@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import PayClient from './PayClient'
 
 export const metadata = {
-  title: 'My Pay | Mercury Marketing',
+  title: 'My Pay | Elevate Clipping',
   description: 'View your pay period details and request compensation changes.',
 }
 

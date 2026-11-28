@@ -5,7 +5,7 @@ import MembersAvailabilityClient from './MembersAvailabilityClient'
 import { Availability } from '@/lib/types'
 
 export const metadata = {
-  title: 'Availability | Mercury Marketing',
+  title: 'Availability | Elevate Clipping',
   description: 'Manage your weekly availability hours.',
 }
 

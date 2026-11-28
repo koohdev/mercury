@@ -4,7 +4,7 @@ import AdminLogsClient from './AdminLogsClient'
 import { getModeratorProfiles, getAllShifts } from '@/lib/actions/logs'
 
 export const metadata = {
-  title: 'All Moderator Logs | Mercury Marketing Admin',
+  title: 'All Moderator Logs | Elevate Clipping Admin',
   description: 'View, filter, and export shift logs for all content moderators.',
 }
 
