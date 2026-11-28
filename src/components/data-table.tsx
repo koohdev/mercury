@@ -176,7 +176,7 @@ export function DataTable({
 }: {
   data: ShiftRecord[]
 }) {
-  const { maskName, maskInitials } = usePrivacy()
+  const { isPrivacyMode, maskName, maskInitials } = usePrivacy()
   const [data, setData] = React.useState(() => initialData)
   const [rowSelection, setRowSelection] = React.useState({})
   const [columnVisibility, setColumnVisibility] =
@@ -280,7 +280,7 @@ export function DataTable({
               ) : (
                 <LoaderIcon className="size-3 animate-spin" />
               )}
-              <span className="capitalize">{status.replace("_", " ")}</span>
+              <span className="capitalize">{isPrivacyMode ? "***" : status.replace("_", " ")}</span>
             </Badge>
           )
         },
@@ -290,9 +290,11 @@ export function DataTable({
         header: "Active Time",
         cell: ({ row }) => (
           <span className="text-sm text-ink-muted">
-            {row.original.status === "completed"
-              ? formatPostgresInterval(row.original.total_active_time)
-              : "Active Shift"}
+            {isPrivacyMode
+              ? "***"
+              : row.original.status === "completed"
+                ? formatPostgresInterval(row.original.total_active_time)
+                : "Active Shift"}
           </span>
         ),
       },
@@ -301,9 +303,11 @@ export function DataTable({
         header: "Break Time",
         cell: ({ row }) => (
           <span className="text-sm text-ink-muted">
-            {row.original.status === "completed"
-              ? formatPostgresInterval(row.original.total_break_time)
-              : "N/A"}
+            {isPrivacyMode
+              ? "***"
+              : row.original.status === "completed"
+                ? formatPostgresInterval(row.original.total_break_time)
+                : "N/A"}
           </span>
         ),
       },
@@ -312,7 +316,7 @@ export function DataTable({
         header: "Summary/Recap",
         cell: ({ row }) => (
           <div className="max-w-[200px] truncate text-sm text-ink-muted">
-            {row.original.summary || "No summary provided."}
+            {isPrivacyMode ? "***" : row.original.summary || "No summary provided."}
           </div>
         ),
       },
@@ -341,7 +345,7 @@ export function DataTable({
       }
     )
     return baseCols
-  }, [data])
+  }, [data, isPrivacyMode, maskName, maskInitials])
 
   const table = useReactTable({
     data: filteredData,
@@ -692,7 +696,7 @@ export function DataTable({
 
 function TableCellViewer({ item }: { item: ShiftRecord }) {
   const isMobile = useIsMobile()
-  const { maskName, maskInitials } = usePrivacy()
+  const { isPrivacyMode, maskName, maskInitials } = usePrivacy()
   const [summary, setSummary] = React.useState(item.summary || "")
   const [isPending, startTransition] = React.useTransition()
 
@@ -719,11 +723,13 @@ function TableCellViewer({ item }: { item: ShiftRecord }) {
     <Drawer direction={isMobile ? "bottom" : "right"}>
       <DrawerTrigger asChild>
         <Button variant="link" className="w-fit px-0 text-left text-primary hover:text-primary-hover hover:underline cursor-pointer">
-          {new Date(item.clock_in).toLocaleDateString("en-US", {
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-          })}
+          {isPrivacyMode
+            ? "***"
+            : new Date(item.clock_in).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              })}
         </Button>
       </DrawerTrigger>
       <DrawerContent className="bg-surface-1 border border-hairline text-ink h-full max-h-[85vh] md:max-h-full md:w-[400px]">

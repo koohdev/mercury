@@ -78,10 +78,11 @@ export function PrivacyProvider({ children }: { children: React.ReactNode }) {
 
   const maskName = React.useCallback(
     (name: string | null | undefined, fallback: string = "*") => {
+      const value = name || fallback
       if (mounted && isPrivacyMode) {
-        return "*"
+        return value.replace(/[^\s]/g, "*")
       }
-      return name || fallback
+      return value
     },
     [mounted, isPrivacyMode]
   )
@@ -98,10 +99,11 @@ export function PrivacyProvider({ children }: { children: React.ReactNode }) {
 
   const maskInitials = React.useCallback(
     (initials: string | null | undefined) => {
+      const value = initials || ""
       if (mounted && isPrivacyMode) {
-        return "*"
+        return value.replace(/[^\s]/g, "*")
       }
-      return initials || ""
+      return value
     },
     [mounted, isPrivacyMode]
   )
